@@ -367,7 +367,9 @@ a.nlink{color:var(--text);text-decoration:none;font-weight:500}a.nlink:hover{col
           <div class="mlist" id="mentionBox" role="listbox" hidden></div>
           <input id="msgIn" placeholder="Nachricht…" disabled maxlength="200" autocomplete="off">
           <div class="mlist" id="trBox" role="listbox" hidden></div>
+          <div class="mlist" id="qmBox" role="listbox" hidden></div>
           <span class="muted mono" id="msgLen"></span>
+          <button id="btnQm" title="Vorgefertigte Nachricht einfügen" disabled>⚡</button>
           <button id="btnTr" title="Vor dem Senden übersetzen" disabled hidden>🌐</button>
           <button class="primary" id="btnSend" disabled>Senden</button>
         </div>
@@ -470,6 +472,10 @@ a.nlink{color:var(--text);text-decoration:none;font-weight:500}a.nlink:hover{col
             <label class="frm"><input type="checkbox" id="setSound"> Ton bei neuen Nachrichten</label>
             <p class="muted" style="font-size:12px">Pro Kanal oder Kontakt lässt sich das im Chat über 🔔 anpassen oder stummschalten. Benachrichtigungen kommen, solange die Webapp (oder die installierte App) im Hintergrund geöffnet ist.</p>
             <div class="frm"><button id="btnWizard" disabled>🧭 Einrichtungsassistent</button></div>
+          </div>
+          <div class="card"><h3>⚡ Vorgefertigte Nachrichten</h3>
+            <textarea id="setQm" rows="4" spellcheck="false" style="width:100%;box-sizing:border-box;font:inherit;font-size:13px" placeholder="Eine Vorlage pro Zeile"></textarea>
+            <p class="muted" style="font-size:12px;margin:4px 0 0">Eine Vorlage pro Zeile. ⚡ an einer empfangenen Nachricht setzt die Vorlage mit den Daten dieser Nachricht ins Eingabefeld – gesendet wird erst mit „Senden“. Platzhalter: <code>{name}</code> Absender, <code>{hops}</code> z. B. „3 Hops“ oder „direkt“, <code>{snr}</code> SNR, <code>{zeit}</code> Empfangszeit, <code>{ich}</code> eigener Name. Vorlagen ohne Absender-Platzhalter gibt es auch über ⚡ neben „Senden“.</p>
           </div>
           <div class="card"><h3>Region & Routing</h3>
             <div class="kv" id="kvRegion"></div>
@@ -1606,11 +1612,12 @@ function showMsgPathOnMap(m,hops){
 function replyBtns(conv,m){
   if(m.dir!=='in')return '';
   let h=` <button class="sm rbtn" title="Antworten (@${esc(m.from)})" data-reply="${esc(m.from)}">↩</button>`;
+  if(!conv.startsWith('dc:')&&qmList().length)h+=` <button class="sm rbtn" title="Vorgefertigte Antwort (z. B. ack)" data-qm="${esc(m.id)}">⚡</button>`;
   if(TR.ok()&&trWant(m))h+=` <button class="sm rbtn" title="${esc(m.tr&&!m._hideTr?'Übersetzung ausblenden':'Übersetzen ('+trName(m.lang)+' → '+trName(TR.cfg().to)+')')}" data-tr="${esc(m.id)}">🌐</button>`;
   if(conv.startsWith('ch:')){const c=[...S.contacts.values()].find(c=>c.name===m.from&&(c.type===1||c.type===3));if(c)h+=` <button class="sm rbtn" title="Direktnachricht an ${esc(m.from)}" data-dm="${c.key}">✉</button>`}
   return h;
 }
-function updateCompose(){if(MB.conv!==S.active){MB.conv=S.active;mentionClose()}const ro=!!S.active&&S.active.startsWith('dc:');const on=S.connected&&!!S.active&&!ro;$('#msgIn').disabled=!on;$('#btnSend').disabled=!on;$('#btnTr').disabled=!on;if(!on)trBoxClose();
+function updateCompose(){if(MB.conv!==S.active){MB.conv=S.active;mentionClose()}const ro=!!S.active&&S.active.startsWith('dc:');const on=S.connected&&!!S.active&&!ro;$('#msgIn').disabled=!on;$('#btnSend').disabled=!on;$('#btnTr').disabled=!on;$('#btnQm').disabled=!on;if(!on){trBoxClose();qmClose()}
   $('#msgIn').placeholder=ro?'Nur mitlesen – zum Senden den Kanal zum Gerät hinzufügen':'Nachricht…';updateLen()}
 function updateLen(){const n=enc.encode($('#msgIn').value).length,mx=maxLen();$('#msgLen').textContent=n?n+'/'+mx:'';$('#msgLen').style.color=n>mx?'var(--err)':''}
 function updateBadge(){const n=Object.entries(S.unread).reduce((a,[k,v])=>a+(convMode(k)==='mute'?0:v),0);const b=$('#unreadBadge');b.style.display=n?'':'none';b.textContent=n}
@@ -3405,6 +3412,32 @@ function trInit(){
   document.addEventListener('mousedown',e=>{if(!e.target.closest('#trBox,#btnTr'))trBoxClose()});
   $('#msgIn').addEventListener('keydown',e=>{if(e.key==='Escape')trBoxClose()})}
 trInit();
+/* Vorgefertigte Nachrichten (z. B. „ack“) – Vorlagen mit Platzhaltern aus der empfangenen Nachricht */
+const QM_DEF=['@[{name}] | ack | {hops}'];
+const QM_MSG=/\{(name|hops|snr|zeit)\}/;
+function qmList(){const l=store.get('mcw.qm',null);return (Array.isArray(l)?l:QM_DEF).map(x=>String(x).trim()).filter(Boolean)}
+function qmHops(h){if(h==null||h==='')return '? Hops';if(h==='direkt'||h===0)return 'direkt';return h+(h===1?' Hop':' Hops')}
+function qmFill(t,m){const z=m?new Date(m.ts||m.rx):null;
+  const v={name:m?m.from||'?':'',hops:m?qmHops(m.hops):'',snr:m&&m.snr!=null?m.snr.toFixed(1)+' dB':'',zeit:z?z.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'',ich:S.self?.name||''};
+  return t.replace(/\{(name|hops|snr|zeit|ich)\}/g,(_,k)=>v[k]).replace(/\s+/g,' ').trim()}
+const QB={m:null};
+function qmClose(){const b=$('#qmBox');if(b&&!b.hidden){b.hidden=true;b.innerHTML=''}QB.m=null}
+function qmUse(text){const inp=$('#msgIn');qmClose();if(inp.disabled)return;inp.value=text;inp.focus();inp.setSelectionRange(text.length,text.length);updateLen()}
+function qmOpen(m){
+  const l=qmList().filter(t=>m||!QM_MSG.test(t));mentionClose();trBoxClose();
+  if(m&&l.length===1)return qmUse(qmFill(l[0],m));
+  const b=$('#qmBox');QB.m=m||null;
+  b.innerHTML=`<div class="mh">${m?'Antwort an '+esc(m.from||'?'):'Vorgefertigte Nachricht'}</div>`+(l.length?l.map(t=>`<div class="mi" data-qmt="${esc(t)}"><span class="nm">${esc(qmFill(t,m))}</span></div>`).join('')
+    :`<div class="mi" data-qmset="1"><span class="nm muted">Keine passende Vorlage – unter Gerät › Vorgefertigte Nachrichten anlegen</span></div>`);
+  b.hidden=false}
+$('#btnQm').onclick=()=>{$('#qmBox').hidden?qmOpen(null):qmClose()};
+$('#qmBox').addEventListener('mousedown',e=>{e.preventDefault();const it=e.target.closest('.mi');if(!it)return;
+  if(it.dataset.qmset){qmClose();switchTab('device');setTimeout(()=>$('#setQm').focus(),50);return}
+  qmUse(qmFill(it.dataset.qmt,QB.m))});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('#qmBox,#btnQm,[data-qm]'))qmClose()});
+$('#msgIn').addEventListener('keydown',e=>{if(e.key==='Escape')qmClose()});
+$('#setQm').value=qmList().join('\n');
+$('#setQm').onchange=e=>{const l=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);store.set('mcw.qm',l);e.target.value=l.join('\n');renderSoon();toast(l.length?l.length+' Vorlage'+(l.length>1?'n':'')+' gespeichert':'Vorlagen geleert – ⚡ ist ausgeblendet','ok')};
 
 // ================= Events =================
 PT.forEach(t=>{if(!/^T1/.test(t)){const o=document.createElement('option');o.textContent=t;$('#fType').appendChild(o)}});
@@ -3431,6 +3464,7 @@ $('#msgs').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pmap){const m=(S.msgs[S.active]||[]).find(x=>x.id===b.dataset.pmap);if(!m)return;const a=b.dataset.alt&&S.packets.find(p=>p.id===+b.dataset.alt);showMsgPathOnMap(m,a?a.path:m.path||[]);return}
   if(b.dataset.tr){const m=(S.msgs[S.active]||[]).find(x=>x.id===b.dataset.tr);if(m)trMsg(m);return}
+  if(b.dataset.qm){const m=(S.msgs[S.active]||[]).find(x=>x.id===b.dataset.qm);if(m)qmOpen(m);return}
   if(b.dataset.ppkt){switchTab('live');setTimeout(()=>showDetail(+b.dataset.ppkt),30);return}
   if(b.dataset.reply!=null){const inp=$('#msgIn');const tag=S.active.startsWith('ch:')?'@['+b.dataset.reply+'] ':'';if(tag&&!inp.value.startsWith(tag))inp.value=tag+inp.value.replace(/^@\[[^\]]*\]\s*/,'');inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);updateLen()}
   else if(b.dataset.dm){openChat(b.dataset.dm);setTimeout(()=>$('#msgIn').focus(),50)}
