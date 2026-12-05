@@ -12,30 +12,31 @@ Chatten mit Zustellbestätigung, @Erwähnungen, Benachrichtigungen pro Chat und 
 
 ### Was ist anders als bei der offiziellen MeshCore-App?
 
-Die offizielle MeshCore-App ist ein Messenger. Die SaarMesh-Webapp ist zusätzlich ein **Werkzeugkasten fürs Netz**: Sie zeigt, was im Mesh tatsächlich passiert – rohe Pakete, Pfade, Signalwerte, entdeckte Kanäle und Regionen – und Repeater-Betreiber verwalten ihre Knoten an einem Ort. Sie ist **komplett quelloffen (MIT)**, auf Deutsch, eine einzige HTML-Datei und wird von der SaarMesh-Community laufend weiterentwickelt.
+Die offizielle MeshCore-App ist ein Messenger. Die SaarMesh-Webapp ist zusätzlich ein **Werkzeugkasten fürs Netz**: Sie zeigt, was im Mesh tatsächlich passiert – rohe Pakete, Pfade, Signalwerte, entdeckte Kanäle und Regionen – und Repeater-Betreiber verwalten ihre Knoten an einem Ort. Sie ist **komplett quelloffen (MIT)**, auf Deutsch (Oberfläche auch auf Englisch und Französisch), eine einzige HTML-Datei und wird von der SaarMesh-Community laufend weiterentwickelt.
 
 Sie ersetzt die offizielle App nicht, sondern ergänzt sie: Kanäle und Kontakte lassen sich per QR-Code im Format der offiziellen App austauschen.
 
 ## Funktionen
 
 - **Live-Traffic** – alle empfangenen Pakete mit Typ, Route, Hop-Pfad (inkl. Pfad-Hash-Größe 1/2/3 Byte), SNR/RSSI, Region; Filter, Detailansicht mit Rohdaten, CSV/JSON-Export, Pakete/Minute; gleiche Pakete nach Hash gruppieren (wie oft und über welche Wege empfangen)
-- **Chat** – Kanäle und Direktnachrichten, Zustellbestätigung mit Laufzeit, erneut senden, Antworten per `@[Name]`, Direktnachricht an Absender, anklickbare Links und `#kanäle`, Suche im gesamten Verlauf, @Erwähnungen hervorgehoben
+- **Chat** – Kanäle und Direktnachrichten, Zustellbestätigung mit Laufzeit, erneut senden, Antworten per `@[Name]`, Direktnachricht an Absender, anklickbare Links und `#kanäle`, Suche im gesamten Verlauf, @Erwähnungen hervorgehoben, vorgefertigte Nachrichten mit Platzhaltern; **Postausgang** – ohne Verbindung geschriebene Nachrichten gehen beim nächsten Verbinden automatisch raus
 - **Room-Server** – Anmeldung direkt im Chat mit dem Room-Passwort (Lesen/Schreiben), Admin-Passwort oder ohne Passwort (nur mitlesen, wenn der Room das erlaubt). Ohne Anmeldung verwirft ein Room Nachrichten stillschweigend – die Webapp sperrt das Senden deshalb bis zum Login, merkt sich das Passwort auf Wunsch, meldet sich nach dem Verbinden automatisch wieder an und holt verpasste Beiträge ab; Beiträge erscheinen mit dem Namen des Autors
 - **Übersetzung** – fremdsprachige Nachrichten per 🌐 oder automatisch übersetzen, eigene Nachrichten vor dem Senden übersetzen; läuft lokal mit der eingebauten Übersetzung von Chrome (Desktop, ab Version 138), ohne API-Schlüssel und ohne dass Nachrichten an einen Dienst gehen
 - **Benachrichtigungen** – aus / nur Direktnachrichten & @Erwähnungen / alle, optional mit Ton, pro Chat einstellbar oder stumm
 - **QR-Codes** – Kanäle, Kontakte und das eigene Gerät als QR (Format der offiziellen MeshCore-App), Scannen per Kamera, Bild oder eingefügtem Link
 - **Regionen** – Standard-Region des Geräts, Region **pro Kanal**, Anzeige der Region und Hash-Größe bei empfangenen Nachrichten
 - **Öffentliches Verzeichnis** – erkennt öffentliche Kanäle und Regionsnamen im Live-Traffic, liest unbekannte öffentliche Kanäle mit („Entdeckt“), Kanäle mit einem Klick zum Gerät hinzufügen
-- **Karte** – alle Companions, Repeater, Room-Server und Sensoren mit Standort aus Adverts, Nachbar-Linien nach SNR, Ebene „Eigener Empfang“, Paketpfad auf der Karte, eigene Position per Klick
+- **Karte** – alle Companions, Repeater, Room-Server und Sensoren mit Standort aus Adverts, Nachbar-Linien nach SNR, Ebene „Eigener Empfang“, Paketpfad auf der Karte, eigene Position per Klick; **Sichtlinie & Höhenprofil** zwischen zwei Knoten oder Punkten (Gelände von Open-Meteo, Erdkrümmung, Fresnelzone, Freiraumdämpfung) zur Planung von Repeater-Standorten
 - **Verbindung** – USB, Bluetooth LE oder TCP/WiFi (über die TCP-Bridge)
 - **Adverts** – Zero-Hop und Flood
 - **Kontakte** – speichern, löschen, teilen, Entfernung, neu gehörte Knoten bestätigen, Export als CSV/GPX, Auto-Speichern pro Knotentyp
 - **Pfade** – Weg zu einem Kontakt oder Repeater selbst festlegen: per Klick auf der Karte, aus einer Liste, per Kennung oder als Umkehrung des Advert-Weges
 - **Knotendetails** – Empfangsverlauf mit SNR-Diagramm, alle Aktionen an einer Stelle, Link zu CoreScope
-- **Repeater-Admin** – Fernverwaltung von Repeatern und Room-Servern: Login mit Admin- oder Gast-Passwort, Status (Akku, Laufzeit, Uhr, Rauschen, Airtime, Paketzähler), Nachbarn mit SNR (auch auf der Karte), Zugriffsliste, Einstellungen als Formular, Regionen verwalten, Uhr synchronisieren, Adverts, Neustart und ein Terminal für alle CLI-Befehle; **Übersicht aller Repeater** mit gesammelter Abfrage und Hinweis auf neuere Firmware; Abfrage **ohne Anmeldung** (Name, Owner, Uhr, Regionen)
+- **Repeater-Admin** – Fernverwaltung von Repeatern und Room-Servern: Login mit Admin- oder Gast-Passwort, Status (Akku, Laufzeit, Uhr, Rauschen, Airtime, Paketzähler), Nachbarn mit SNR (auch auf der Karte), Zugriffsliste, Einstellungen als Formular, Regionen verwalten, Uhr synchronisieren, Adverts, Neustart und ein Terminal für alle CLI-Befehle; **Übersicht aller Repeater** mit gesammelter Abfrage (auch automatisch in festen Abständen) und Hinweis auf neuere Firmware; **Akku-Warnung** pro Repeater mit Benachrichtigung; **Mehrfach-Einstellung** – eine Einstellung bei mehreren Repeatern abfragen oder setzen; **Sicherung der Einstellungen** mit Vergleich zum aktuellen Stand, Zurückschreiben und JSON-Export; Abfrage **ohne Anmeldung** (Name, Owner, Uhr, Regionen)
 - **Telemetrie** – von Repeatern, Sensoren, Kontakten und dem eigenen Gerät (Spannung, Temperatur, Luftfeuchte, Luftdruck, GPS u. a.), Verlauf mit Diagrammen und CSV-Export, optional automatisch in großen Abständen, Freigaben für die eigene Telemetrie
 - **Netz-Tools** – Trace-Route mit SNR pro Strecke (auch auf der Karte), Repeater in der Nähe per Zero-Hop-Suche mit SNR hin/zurück; **SaarMesh-Werkzeuge** von live.saarmesh.de (Live-Karte, Spam-Monitor, Repeater-Relevanz, Positions-Check, Repeater-Ausfälle, Statistik, Tropo-Vorhersage) mit aktuellem Status – auch ohne verbundenes Gerät
 - **Mobil & App** – eigene Handy-Ansicht mit Reiterleiste unten; als App installierbar (PWA) mit Offline-Start; auf Android per Bluetooth oder TCP/WiFi, auf iOS per TCP/WiFi
+- **Sprache** – Oberfläche auf Deutsch, Englisch oder Französisch (unter Gerät › App & Benachrichtigungen)
 - **Gerät** – Name, Position, TX-Leistung, Pfad-Hash-Größe, Batterie, Rauschpegel, Airtime, Paketstatistik, Neustart, Protokoll-Log, Einrichtungsassistent, Sicherung von Kontakten & Kanälen als Datei
 
 ## Nutzung
