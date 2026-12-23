@@ -1709,10 +1709,12 @@ function initMap(){
   if(map||typeof L==='undefined'){if(typeof L==='undefined')$('#map').innerHTML='<div class="empty">Leaflet konnte nicht geladen werden (offline?).</div>';return}
   map=L.map('map',{preferCanvas:false}).setView([49.38,6.95],9);
   const esri=(svc,max,attr)=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+svc+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:max,attribution:attr,crossOrigin:true});
+  // Die Canvas-Karten von Esri sind ohne Beschriftung – Ortsnamen liegen in einer eigenen Reference-Ebene darüber
+  const canvas=(n,attr)=>L.layerGroup([esri('Canvas/World_'+n+'_Base',16,attr),esri('Canvas/World_'+n+'_Reference',16,attr)]);
   const base={
     'Straße (Esri)':esri('World_Street_Map',19,'Tiles © Esri — Esri, HERE, Garmin, OpenStreetMap-Mitwirkende'),
-    'Dunkel (Esri)':esri('Canvas/World_Dark_Gray_Base',16,'Tiles © Esri — Esri, HERE, Garmin, OpenStreetMap-Mitwirkende'),
-    'Hell (Esri)':esri('Canvas/World_Light_Gray_Base',16,'Tiles © Esri — Esri, HERE, Garmin, OpenStreetMap-Mitwirkende'),
+    'Dunkel (Esri)':canvas('Dark_Gray','Tiles © Esri — Esri, HERE, Garmin, OpenStreetMap-Mitwirkende'),
+    'Hell (Esri)':canvas('Light_Gray','Tiles © Esri — Esri, HERE, Garmin, OpenStreetMap-Mitwirkende'),
     'Topo (Esri)':esri('World_Topo_Map',19,'Tiles © Esri — Esri, HERE, Garmin, USGS, OpenStreetMap-Mitwirkende'),
     'Satellit (Esri)':esri('World_Imagery',19,'Tiles © Esri — Esri, Maxar, Earthstar Geographics')};
   if(location.protocol!=='file:'){ // OSM verlangt einen Referer – geht nur, wenn die Seite über http(s) ausgeliefert wird
