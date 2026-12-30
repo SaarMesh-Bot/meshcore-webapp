@@ -65,7 +65,7 @@ class FakeWS{
       case 40:return st.vars?this.emit(W().u8(21).s(Object.entries(st.vars).map(([k,v])=>k+':'+v).join(',')).out()):this.emit(W().u8(1).u8(1).out());
       case 41:{const t=dec.decode(f.slice(1)),i=t.indexOf(':');st.varLog.push(t);if(st.vars&&t.slice(0,i) in st.vars)st.vars[t.slice(0,i)]=t.slice(i+1);return this.emit(W().u8(0).out())}
       case 8:st.name=dec.decode(f.slice(1));return this.emit(ok);
-      case 11:{const dv=new DataView(f.buffer,f.byteOffset);st.radio=[dv.getUint32(1,true),dv.getUint32(5,true),f[9],f[10]];return this.emit(ok)}
+      case 11:{const dv=new DataView(f.buffer,f.byteOffset);st.radioLen=f.length;if(!st.radioIgnore)st.radio=[dv.getUint32(1,true),dv.getUint32(5,true),f[9],f[10]];return this.emit(ok)}
       case 17:return this.emit(W().u8(11).u8(0x11).b(f.length>=33?f.slice(1,33):SELF).u32(st.now()).b(new Uint8Array(64)).u8(0x81).s(f.length>=33?'X':st.name).out());
       case 18:st.imported=hex(f.slice(1));return this.emit(ok);
       case 59:return this.emit(W().u8(25).u8(st.aa).u8(st.aah).out());

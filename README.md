@@ -37,7 +37,7 @@ Sie ersetzt die offizielle App nicht, sondern ergänzt sie: Kanäle und Kontakte
 - **Netz-Tools** – Trace-Route mit SNR pro Strecke (auch auf der Karte), Repeater in der Nähe per Zero-Hop-Suche mit SNR hin/zurück; **SaarMesh-Werkzeuge** von live.saarmesh.de (Live-Karte, Spam-Monitor, Repeater-Relevanz, Positions-Check, Repeater-Ausfälle, Statistik, Tropo-Vorhersage) mit aktuellem Status – auch ohne verbundenes Gerät
 - **Mobil & App** – eigene Handy-Ansicht mit Reiterleiste unten; als App installierbar (PWA) mit Offline-Start; auf Android per Bluetooth oder TCP/WiFi, auf iOS per TCP/WiFi
 - **Sprache** – Oberfläche auf Deutsch, Englisch oder Französisch (unter Gerät › App & Benachrichtigungen)
-- **Gerät** – Name, Position, TX-Leistung, Pfad-Hash-Größe, Batterie, Rauschpegel, Airtime, Paketstatistik, Neustart, Protokoll-Log, Einrichtungsassistent, Sicherung von Kontakten & Kanälen als Datei
+- **Gerät** – Name, Position, Funkparameter (Frequenz, Bandbreite, SF, CR – frei oder als Profil, mit Rückkehr zu den vorherigen Werten), TX-Leistung, Pfad-Hash-Größe, Batterie, Rauschpegel, Airtime, Paketstatistik, Neustart, Protokoll-Log, Einrichtungsassistent, Sicherung von Kontakten & Kanälen als Datei
 
 ## Nutzung
 
